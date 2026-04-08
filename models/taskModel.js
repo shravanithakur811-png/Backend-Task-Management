@@ -22,7 +22,11 @@ const Task = sequelize.define("Task",{
     },
     endDate:{
         type:DataTypes.DATE
-    }
+    },
+    attachment:{
+    type:DataTypes.STRING,
+    allowNull:true
+}
 },{
     timestamps:true,
     tableName:'tasks'

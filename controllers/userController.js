@@ -30,30 +30,36 @@ async function register(req, res) {
 }
 
 async function login(req, res) {
-    const { email, password } = req.body
-    try {
-        const alreadyUser = await User.findOne({ where: { email: email } })
-        console.log(alreadyUser)
-        if (!alreadyUser) {
-            res.status(400).send({ msg: "User not found" })
-        } else {
-            checkPassword = await bcryptjs.compare(password, alreadyUser.password)
-            console.log(checkPassword)
-            if (!checkPassword) {
-                res.status(400).send({ msg: "Invalid Password" })
-            } else {
-                const ID = alreadyUser.id
-                const role = alreadyUser.role
-                console.log(ID,"******ID")
-                const genToken = jwt.sign({ ID: ID,role:role }, process.env.SECREAT_KEY, { expiresIn: "1hr" })
-                console.log(genToken,"******")
-                res.status(202).send({ msg: "Login successful", token: genToken })
-            }
-        }
-    } catch (error) {
-        res.status(500).send({ success: false, msg: "Server Error" })
+  try {
 
+    const { email, password } = req.body
+
+    const user = await User.findOne({
+      where: { email }
+    })
+
+    console.log(user) // shows in terminal
+
+    if (!user) {
+      return res.status(404).send({
+        success: false,
+        msg: "User not found"
+      })
     }
+
+    res.send({
+      success: true,
+      msg: "Login successful",
+      user
+    })
+
+  } catch (error) {
+    console.log(error)
+    res.status(500).send({
+      success: false,
+      msg: "Server Error"
+    })
+  }
 }
 
 async function getUserInfo(req, res) {
@@ -71,6 +77,23 @@ async function getUserInfo(req, res) {
     }
 }
 
+async function getAllUsers(req, res) {
+    try {
+
+        const users = await User.findAll({
+            attributes: ['id', 'name'] // only names (and id useful for assign)
+        })
+
+        res.status(200).send({
+            success: true,
+            users: users
+        })
+
+    } catch (error) {
+        res.status(500).send({ success: false, msg: "Server Error" })
+    }
+}
+
 function updateUser(req,res){
     try{
         res.status(200).send({success:true})
@@ -84,7 +107,8 @@ module.exports = {
     register,
     login,
     getUserInfo,
-    updateUser
+    updateUser,
+    getAllUsers
 }
 
 
@@ -93,4 +117,16 @@ module.exports = {
 //     "email":"john@gmail.com",
 //     "password":"john123",
 //     "contactNumber":"1234567890"
+// }
+// {
+//     "name":"tom",
+//     "email":"tom@gmail.com",
+//     "password":"tom123",
+//     "contactNumber":"1234554123"
+// }
+// {
+//     "name":"admin",
+//     "email":"admin@gmail.com",
+//     "password":"admin123",
+//     "contactNumber":"1523649870"
 // }

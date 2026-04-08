@@ -6,7 +6,7 @@ const dbConn = require('./config/db')
 const association = require('./models/associations')
 const taskRouter = require('./routes/taskRoute')
 const userRouter = require('./routes/userRoute')
-
+const assignTaskRouter = require('./routes/assignTaskRoute')
 
 
 const port = process.env.PORT 
@@ -22,6 +22,8 @@ app.get('/',(req,res)=>{
 app.use('/tasks', taskRouter)
 // create route user 
 app.use('/user',userRouter)
+app.use('/assignTask', assignTaskRouter)
+app.use('/uploads', express.static('uploads'))
 
 app.listen(port,()=>{
     console.log(`server running on http://localhost:${port}`)
